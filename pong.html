@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo da Bolinha</title>
+</head>
+
+<body>
+    <canvas id="meuCanvas" width="400" height="300" style="border: 5px solid black;"></canvas>
+
+    <script>
+        const canvas = document.getElementById("meuCanvas");
+        const ctx = canvas.getContext("2d");
+
+        // bolinha
+        let x = canvas.width / 2;
+        let y = canvas.height - 30;
+        let dx = 3;
+        let dy = -3;
+        const raio = 10;
+
+        // raquete
+        const raqueteAltura = 10;
+        const raqueteLargura = 75;
+        let raqueteX = (canvas.width - raqueteLargura) / 2;
+
+        // controle
+        let teclaDireita = false;
+        let teclaEsquerda = false;
+
+        // Eventos de teclado
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "ArrowRight") {
+                teclaDireita = true;
+            } else if (e.key === "ArrowLeft") {
+                teclaEsquerda = true;
+            }
+        });
+
+        document.addEventListener("keyup", function (e) {
+            if (e.key === "ArrowRight") {
+                teclaDireita = false;
+            } else if (e.key === "ArrowLeft") {
+                teclaEsquerda = false;
+            }
+        });
+
+        // desenhar bolinha
+        function desenharBola() {
+            ctx.beginPath();
+            ctx.arc(x, y, raio, 0, Math.PI * 2);
+            ctx.fillStyle = "red";
+            ctx.fill();
+            ctx.closePath();
+        }
+
+        // desenhar raquete
+        function desenharRaquete() {
+            ctx.beginPath();
+            ctx.rect(raqueteX, canvas.height - raqueteAltura - 5, raqueteLargura, raqueteAltura);
+            ctx.fillStyle = "blue";
+            ctx.fill();
+            ctx.closePath();
+        }
+
+        // animação
+        function desenhar() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            desenharBola();
+            desenharRaquete();
+
+            x += dx;
+            y += dy;
+
+            // colisão horizontal
+            if (x + dx > canvas.width - raio || x + dx < raio) {
+                dx = -dx;
+            }
+
+            // colisão superior
+            if (y + dy < raio) {
+                dy = -dy;
+            }
+
+            // colisão com a raquete ou game over
+            else if (y + dy > canvas.height - raio) {
+                if (x > raqueteX && x < raqueteX + raqueteLargura) {
+                    dy = -dy;
+                } else {
+                    alert("Game over!");
+                    document.location.reload();
+                    return;
+                }
+            }
+
+            // movimentar raquete
+            if (teclaDireita && raqueteX < canvas.width - raqueteLargura) {
+                raqueteX += 7;
+            } else if (teclaEsquerda && raqueteX > 0) {
+                raqueteX -= 7;
+            }
+
+            requestAnimationFrame(desenhar);
+        }
+
+        desenhar();
+    </script>
+</body>
+
+</html>
